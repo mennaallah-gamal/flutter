@@ -1,11 +1,11 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 void main() {
-  runApp(const MyApp());
+  runApp(const WaterTrackerApp());
 }
 
-class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+class WaterTrackerApp extends StatelessWidget {
+  const WaterTrackerApp({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -24,121 +24,93 @@ class WaterTracker extends StatefulWidget {
 }
 
 class _WaterTrackerState extends State<WaterTracker> {
+  static const int dailyGoal = 5;
+  int cupsCount = 0;
 
-  int cups = 0;
+  bool get isGoalReached => cupsCount >= dailyGoal;
 
-  String getStatus() {
-    if (cups == 0) {
-      return "Start your first cup!";
-    } else if (cups < 3) {
-      return "Keep going";
-    } else if (cups < 5) {
-      return "Almost there!";
-    } else {
-      return "Daily Goal Reached!";
-    }
+  String get statusMessage {
+    if (cupsCount == 0) return "Start your first cup!";
+    if (cupsCount < 3) return "Keep going";
+    if (cupsCount < dailyGoal) return "Almost there!";
+    return "Daily Goal Reached!";
   }
 
   @override
   Widget build(BuildContext context) {
+    final accent = isGoalReached ? Colors.green : Colors.blue;
+
     return Scaffold(
       appBar: AppBar(
         title: const Text("Daily Water Tracker"),
         centerTitle: true,
-        backgroundColor: Colors.blue,
+        backgroundColor: Colors.blueGrey,
         foregroundColor: Colors.white,
       ),
-
       body: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-
-            const Text(
-              "Daily Goal: 5 Cups",
-              style: TextStyle(
-                fontSize: 22,
-                fontWeight: FontWeight.bold,
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              const Text(
+                "Daily Goal: $dailyGoal Cups",
+                style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
               ),
-            ),
-
-            const SizedBox(height: 30),
-
-            Container(
-              width: 250,
-              padding: const EdgeInsets.all(25),
-              decoration: BoxDecoration(
-                color: cups == 5
-                    ? Colors.green.shade100
-                    : Colors.blue.shade100,
-
-                borderRadius: BorderRadius.circular(20),
-
-                border: Border.all(
-                  color: cups == 5 ? Colors.green : Colors.blue,
-                  width: 3,
+              const SizedBox(height: 30),
+              AnimatedContainer(
+                duration: const Duration(milliseconds: 300),
+                width: 250,
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: accent.shade100,
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(color: accent, width: 3),
+                ),
+                child: Column(
+                  children: [
+                    Text(
+                      "$cupsCount / $dailyGoal",
+                      style: const TextStyle(
+                        fontSize: 45,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    const SizedBox(height: 15),
+                    Text(
+                      statusMessage,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(fontSize: 18),
+                    ),
+                  ],
                 ),
               ),
-
-              child: Column(
+              const SizedBox(height: 30),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-
-                  Text(
-                    "$cups / 5",
-                    style: const TextStyle(
-                      fontSize: 45,
-                      fontWeight: FontWeight.bold,
-                    ),
+                  ElevatedButton(
+                    onPressed: cupsCount > 0
+                        ? () => setState(() => cupsCount--)
+                        : null,
+                    child: const Text("-1 Cup"),
                   ),
-
-                  const SizedBox(height: 15),
-
-                  Text(
-                    getStatus(),
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(
-                      fontSize: 18,
-                    ),
+                  const SizedBox(width: 12),
+                  ElevatedButton(
+                    onPressed: cupsCount < dailyGoal
+                        ? () => setState(() => cupsCount++)
+                        : null,
+                    child: const Text("+1 Cup"),
                   ),
                 ],
               ),
-            ),
-
-            const SizedBox(height: 30),
-
-            ElevatedButton(
-              onPressed: () {
-                setState(() {
-                  if (cups < 5) {
-                    cups++;
-                  }
-                });
-              },
-              child: const Text("+1 Cup"),
-            ),
-
-            ElevatedButton(
-              onPressed: () {
-                setState(() {
-                  if (cups > 0) {
-                    cups--;
-                  }
-                });
-              },
-              child: const Text("-1 Cup"),
-            ),
-
-            const SizedBox(height: 10),
-
-            ElevatedButton(
-              onPressed: () {
-                setState(() {
-                  cups = 0;
-                });
-              },
-              child: const Text("Reset Counter"),
-            ),
-          ],
+              const SizedBox(height: 10),
+              ElevatedButton(
+                onPressed: () => setState(() => cupsCount = 0),
+                child: const Text("Reset Counter"),
+              ),
+            ],
+          ),
         ),
       ),
     );
